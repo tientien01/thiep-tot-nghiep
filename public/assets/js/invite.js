@@ -217,11 +217,6 @@ function setBusy(form, busy, label) {
 function initRsvp() {
   const form = $('rsvpForm');
   const status = $('rsvpStatus');
-  const attendance = $('rsvpAttendance');
-  const guestsWrap = $('rsvpGuestsWrap');
-  const syncGuests = () => guestsWrap.classList.toggle('hidden', attendance.value === 'Gửi lời chúc từ xa');
-  attendance.addEventListener('change', syncGuests);
-  syncGuests();
 
   // Mỗi link khách có dấu "đã xác nhận" riêng (một máy có thể mở thử nhiều thiệp)
   const doneKey = `mt_rsvp_done:${guest?.text || ''}`;
@@ -243,7 +238,6 @@ function initRsvp() {
         guestLink: guest?.text || '',
         name,
         attendance: data.attendance,
-        guests: data.attendance === 'Gửi lời chúc từ xa' ? '0' : data.guests,
         note: data.note || '',
         website: data.website || '',
       });

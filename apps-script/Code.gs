@@ -70,8 +70,9 @@ function saveRsvp(b) {
   const name = clean(b.name, 80);
   if (!name) return { ok: false, error: 'Thiếu tên' };
   const attendance = ATTENDANCE.indexOf(b.attendance) >= 0 ? b.attendance : ATTENDANCE[0];
-  const guests = GUEST_COUNTS.indexOf(String(b.guests)) >= 0 ? String(b.guests) : '1';
-  sheet(SHEET_RSVP).appendRow([new Date(), clean(b.guestLink, 80), name, attendance, "'" + guests, clean(b.note, 300)]);
+  // Thiệp đã bỏ ô "Số người đi" → cột này để trống (giữ cột để không lệch dữ liệu cũ)
+  const guests = GUEST_COUNTS.indexOf(String(b.guests)) >= 0 ? "'" + String(b.guests) : '';
+  sheet(SHEET_RSVP).appendRow([new Date(), clean(b.guestLink, 80), name, attendance, guests, clean(b.note, 300)]);
   return { ok: true };
 }
 

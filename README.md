@@ -47,7 +47,7 @@ Thiệp online cá nhân hóa: mỗi khách nhận một link riêng, mở ra th
 1. Tạo Google Sheet mới (tài khoản của bạn), đặt tên ví dụ “Tốt nghiệp Thắng – Phản hồi”.
 2. **Tiện ích mở rộng → Apps Script**. Xóa code mẫu, dán toàn bộ `apps-script/Code.gs`, bấm 💾.
 3. Chọn hàm `setup` ở thanh trên → **Chạy** → cấp quyền (Nâng cao → Đi tới… → Cho phép).
-   Sheet sẽ có 2 trang tính: `XacNhan` và `LuuBut`.
+   Sheet sẽ có 2 trang tính: `Xác Nhận` và `Lưu Bút`.
 4. **Triển khai → Tùy chọn triển khai mới** → biểu tượng ⚙ → **Ứng dụng web**:
    - Thực thi với tư cách: **Tôi**
    - Người có quyền truy cập: **Bất kỳ ai**
@@ -57,7 +57,7 @@ Thiệp online cá nhân hóa: mỗi khách nhận một link riêng, mở ra th
    ```
 6. Commit + push.
 
-- Ẩn một lời chúc không phù hợp: tích ô cột **Ẩn** trong `LuuBut` (thiệp cập nhật sau ~30 giây).
+- Ẩn một lời chúc không phù hợp: tích ô cột **Ẩn** trong `Lưu Bút` (thiệp cập nhật sau ~30 giây).
 - Nếu sửa `Code.gs` sau này: **Triển khai → Quản lý các bản triển khai → ✏ → Phiên bản: Mới**
   (giữ nguyên URL, không cần đổi `config.js`).
 - Cho anh Thắng xem phản hồi: nút **Chia sẻ** của Sheet → quyền **Người xem**.

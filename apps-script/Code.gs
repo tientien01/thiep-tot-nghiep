@@ -9,11 +9,13 @@
  *        Người có quyền truy cập: Bất kỳ ai
  *   4. Copy URL kết thúc bằng /exec, dán vào public/assets/js/config.js (sheetApiUrl).
  *
- * Ẩn một lời chúc khỏi thiệp: tích ô cột "Ẩn" trong trang tính LuuBut.
+ * Ẩn một lời chúc khỏi thiệp: tích ô cột "Ẩn" trong trang tính "Lưu Bút".
+ * Đổi tên trang tính thì phải sửa SHEET_RSVP / SHEET_WISH bên dưới cho khớp
+ * và triển khai lại (Deploy → Manage deployments → Edit → New version).
  */
 
-const SHEET_RSVP = 'XacNhan';
-const SHEET_WISH = 'LuuBut';
+const SHEET_RSVP = 'Xác Nhận';
+const SHEET_WISH = 'Lưu Bút';
 const HEADERS = {
   [SHEET_RSVP]: ['Thời gian', 'Khách (theo link)', 'Tên đã nhập', 'Tham gia', 'Số người', 'Lời nhắn'],
   [SHEET_WISH]: ['Thời gian', 'Khách (theo link)', 'Tên', 'Biểu tượng', 'Lời chúc', 'Ẩn'],

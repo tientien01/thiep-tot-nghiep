@@ -203,15 +203,19 @@ body {
 }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Ô nhập dùng chung */
-.field {
-  @apply w-full px-4 py-2.5 text-sm bg-linen/90 border border-sage-deep/25 rounded-full text-forest focus:outline-none focus:border-terracotta;
-}
-textarea.field { @apply rounded-2xl; }
+/* Ô nhập & nút dùng chung — đặt trong tầng components để class tiện ích (w-auto, py-…) ghi đè được */
+@layer components {
+  .field {
+    @apply w-full px-4 py-2.5 text-sm bg-linen/90 border border-sage-deep/25 rounded-full text-forest focus:outline-none focus:border-terracotta;
+  }
+  textarea.field { @apply rounded-2xl; }
 
-.btn-primary { @apply bg-forest hover:bg-sage-deep text-linen font-semibold rounded-full transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait; }
-.btn-accent { @apply bg-terracotta hover:bg-terracotta-dark text-linen font-semibold rounded-full transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait; }
-.btn-ghost { @apply bg-transparent hover:bg-sage/70 text-forest border border-sage-deep/40 font-semibold rounded-full transition-colors cursor-pointer; }
+  .btn-primary { @apply bg-forest hover:bg-sage-deep text-linen font-semibold rounded-full transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait; }
+  .btn-accent { @apply bg-terracotta hover:bg-terracotta-dark text-linen font-semibold rounded-full transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait; }
+  .btn-ghost { @apply bg-transparent hover:bg-sage/70 text-forest border border-sage-deep/40 font-semibold rounded-full transition-colors cursor-pointer; }
+}
+
+summary.list-none::-webkit-details-marker { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .sunbeam-overlay, .forest-sway, .forest-sway-right, .leaf-particle, .float-slow { animation: none !important; }

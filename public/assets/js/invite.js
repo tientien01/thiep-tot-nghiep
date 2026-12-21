@@ -220,7 +220,9 @@ function initRsvp() {
   attendance.addEventListener('change', syncGuests);
   syncGuests();
 
-  const done = localStorage.getItem('mt_rsvp_done');
+  // Mỗi link khách có dấu "đã xác nhận" riêng (một máy có thể mở thử nhiều thiệp)
+  const doneKey = `mt_rsvp_done:${guest?.text || ''}`;
+  const done = localStorage.getItem(doneKey);
   if (done) status.textContent = `Thắng đã nhận xác nhận của ${done}. Bạn có thể gửi lại nếu muốn đổi.`;
 
   form.addEventListener('submit', async (e) => {
@@ -242,7 +244,7 @@ function initRsvp() {
         note: data.note || '',
         website: data.website || '',
       });
-      localStorage.setItem('mt_rsvp_done', name);
+      localStorage.setItem(doneKey, name);
       status.textContent = `Cảm ơn ${name}! Thắng đã nhận: ${data.attendance}.`;
       showToast('Đã gửi xác nhận 🌿');
     } catch (err) {

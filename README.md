@@ -21,8 +21,9 @@ Thiệp online cá nhân hóa: mỗi khách nhận một link riêng, mở ra th
 │  │  ├─ js/guest.js        đọc xưng hô → Kính mời / Thân mời, mã hóa tên trong link
 │  │  ├─ js/sheet-api.js    gửi/nhận dữ liệu Google Sheet
 │  │  ├─ js/ui.js           toast, sao chép
-│  │  ├─ img/               avatar.jpg (bạn thêm), og-cover.jpg, favicon.svg
-│  │  └─ audio/             nhac-nen.mp3 (bạn thêm)
+│  │  ├─ vendor/xlsx.mjs    SheetJS 0.20.3 (đọc file Excel ở trang quản lý)
+│  │  ├─ img/               le-minh-thang.jpg (ảnh chân dung), og-cover.jpg, favicon.svg
+│  │  └─ audio/             background-music.mp3
 │  └─ robots.txt
 ├─ src/styles.css           CSS nguồn (Tailwind)
 ├─ apps-script/Code.gs      dán vào Google Sheet — không lên web
@@ -36,8 +37,8 @@ Thiệp online cá nhân hóa: mỗi khách nhận một link riêng, mở ra th
 
 | File | Đặt ở | Ghi chú |
 |---|---|---|
-| Ảnh chân dung | `public/assets/img/avatar.jpg` | Ảnh ngang 4:3, nên nén < 400 KB. Chưa có thì thiệp hiện khung “MT”. |
-| Nhạc nền | `public/assets/audio/nhac-nen.mp3` | Nên < 3 MB. Chưa có thì nút nhạc tự ẩn. Nhạc phát khi khách bấm mở thư. |
+| Ảnh chân dung | `public/assets/img/le-minh-thang.jpg` | Ảnh ngang 4:3, nên nén < 400 KB. Chưa có thì thiệp hiện khung “MT”. |
+| Nhạc nền | `public/assets/audio/background-music.mp3` | Nên < 3 MB. Chưa có thì nút nhạc tự ẩn. Nhạc phát khi khách bấm mở thư. |
 | Ảnh xem trước Messenger | `public/assets/img/og-cover.jpg` | Đã có sẵn (1200×630). Muốn dùng ảnh anh Thắng thì thay file cùng tên, cùng kích thước. |
 
 Đổi xong thì commit + push, Vercel tự đăng lại sau khoảng 30 giây.
@@ -74,12 +75,16 @@ Thiệp online cá nhân hóa: mỗi khách nhận một link riêng, mở ra th
 
 ## Gửi thiệp
 
-1. Mở `…/quan-ly`, dán danh sách anh Thắng gửi (mỗi dòng: xưng hô + họ tên,
-   ví dụ `chú Nguyễn Văn Hùng`; copy 2 cột Excel cũng được).
-2. Chỉnh câu nhắn mẫu nếu muốn → xem trước ngay bên cạnh.
-3. **Tải file Excel (CSV)** hoặc **Copy tất cả tin nhắn** để gửi anh Thắng.
-   Anh Thắng chỉ việc copy từng tin dán vào Messenger.
-4. Tích ô **đã gửi** để theo dõi (lưu trên trình duyệt của máy đang dùng).
+1. Mở `…/quan-ly` → **Chọn file Excel** (.xlsx / .xls / .csv).
+   File 2 cột: **cột A danh xưng** (chú, anh, bạn…), **cột B họ tên**. Dòng tiêu đề,
+   dòng trống, cột STT ở đầu và tên trùng được tự bỏ qua. File chỉ đọc trên máy, không gửi lên mạng.
+   (Hoặc mở “dán danh sách bằng tay”, mỗi dòng `chú Nguyễn Văn Hùng`.)
+2. Mỗi khách: **Copy tin nhắn** → dán vào Messenger → gửi → tích ✓.
+   Nút **⋯**: Xem thiệp, Copy link, Xóa.
+3. **✏️ Sửa câu nhắn mẫu** và **⚙️ Khác** (tải danh sách kèm link ra Excel, copy tất cả,
+   xóa toàn bộ) nằm ở cuối trang.
+4. Danh sách và dấu ✓ lưu trên trình duyệt của máy đang dùng — máy khác mở `/quan-ly`
+   sẽ thấy trống, cần chọn file lại.
 
 Xưng hô tự động trong tin nhắn:
 

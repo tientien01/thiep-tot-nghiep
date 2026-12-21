@@ -39,7 +39,7 @@ export const CONFIG = {
 
   music: {
     // Bỏ file nhạc vào public/assets/audio/ với đúng tên này
-    src: '/assets/audio/nhac-nen.mp3',
+    src: '/assets/audio/background-music.mp3',
     volume: 0.55,
   },
 };

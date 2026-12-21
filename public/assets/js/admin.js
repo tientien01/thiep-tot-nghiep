@@ -1,4 +1,4 @@
-// Trang quản lý: dán danh sách khách → tạo link riêng + câu nhắn mẫu cho từng người.
+// Trang quản lý: nhập danh sách khách (file Excel hoặc dán) → link riêng + câu nhắn cho từng người.
 import { CONFIG } from './config.js';
 import { parseGuest, normalizeName, encodeGuest } from './guest.js';
 import { escapeHtml, showToast, copyText } from './ui.js';
@@ -37,10 +37,7 @@ const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
 // ---------- Tạo link & tin nhắn ----------
 const cleanBase = () => state.baseUrl.trim().split(/[?#]/)[0].replace(/\/+$/, '');
 const cap = (s) => (s ? s.charAt(0).toLocaleUpperCase('vi') + s.slice(1) : s);
-
-function linkFor(text) {
-  return `${cleanBase()}/?k=${encodeGuest(text)}`;
-}
+const linkFor = (text) => `${cleanBase()}/?k=${encodeGuest(text)}`;
 
 function messageFor(text) {
   const g = parseGuest(text, HOST);
@@ -59,34 +56,68 @@ function messageFor(text) {
   return state.template.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? vars[key] : m));
 }
 
-// ---------- Danh sách ----------
-function parseInput(raw) {
-  return raw
-    .split(/\r?\n/)
-    .map((line) => normalizeName(line.replace(/\t+/g, ' ')))
-    .filter(Boolean);
+// ---------- Nhập danh sách ----------
+const keyOf = (text) => text.toLocaleLowerCase('vi');
+const HEADER_WORDS = ['danh xưng', 'xưng hô', 'họ tên', 'họ và tên', 'tên', 'stt', 'name', 'khách mời'];
+
+/** Một dòng (mảng ô) → "chú Nguyễn Văn Hùng". Bỏ cột STT ở đầu nếu có. */
+function rowToName(cells) {
+  const parts = cells.map((c) => normalizeName(c)).filter(Boolean);
+  if (parts.length > 1 && /^\d+\.?$/.test(parts[0])) parts.shift();
+  return normalizeName(parts.slice(0, 2).join(' '));
 }
 
-const keyOf = (text) => text.toLocaleLowerCase('vi');
+const isHeaderRow = (cells) =>
+  cells.some((c) => HEADER_WORDS.includes(normalizeName(c).toLocaleLowerCase('vi')));
 
-function addGuests() {
-  const input = $('guestInput');
-  const names = parseInput(input.value);
-  if (!names.length) { showToast('Dán ít nhất 1 tên nhé'); return; }
+function addNames(names) {
   const existing = new Set(state.guests.map((g) => keyOf(g.text)));
   let added = 0;
   names.forEach((text) => {
-    if (existing.has(keyOf(text))) return;
+    if (!text || existing.has(keyOf(text))) return;
     existing.add(keyOf(text));
     state.guests.push({ text, sent: false });
     added++;
   });
   save();
-  input.value = '';
   render();
+  return added;
+}
+
+function addFromPaste() {
+  const input = $('guestInput');
+  const rows = input.value.split(/\r?\n/).map((line) => line.split('\t'));
+  const names = rows.filter((r) => !isHeaderRow(r)).map(rowToName).filter(Boolean);
+  if (!names.length) { showToast('Dán ít nhất 1 tên nhé'); return; }
+  const added = addNames(names);
+  input.value = '';
   showToast(added ? `Đã thêm ${added} khách` : 'Các tên này đã có trong danh sách');
 }
 
+let xlsxLib;
+async function addFromFile(file) {
+  if (!file) return;
+  showToast('Đang đọc file…');
+  try {
+    xlsxLib ??= await import('/assets/vendor/xlsx.mjs');
+    const wb = xlsxLib.read(await file.arrayBuffer(), { type: 'array' });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = xlsxLib.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '', blankrows: false });
+    const body = rows.length && isHeaderRow(rows[0]) ? rows.slice(1) : rows;
+    const names = body.map(rowToName).filter(Boolean);
+    if (!names.length) { showToast('Không tìm thấy tên nào trong file'); return; }
+    const added = addNames(names);
+    const dup = names.length - added;
+    showToast(`Đã thêm ${added} khách${dup ? ` (bỏ qua ${dup} tên trùng)` : ''}`);
+  } catch (err) {
+    console.error(err);
+    showToast('Không đọc được file, hãy lưu lại dạng .xlsx rồi thử lại');
+  } finally {
+    $('fileInput').value = '';
+  }
+}
+
+// ---------- Hiển thị ----------
 function visibleGuests() {
   const q = keyOf($('searchInput').value.trim());
   const filter = $('filterSelect').value;
@@ -99,37 +130,32 @@ function visibleGuests() {
 function render() {
   const total = state.guests.length;
   const sent = state.guests.filter((g) => g.sent).length;
-  $('stats').textContent = total ? `Đã gửi ${sent}/${total}` : 'Chưa có khách nào';
-
-  const first = state.guests[0]?.text || 'chú Nguyễn Văn Hùng';
-  $('templatePreview').textContent = messageFor(first);
+  $('stats').textContent = total ? `Đã gửi ${sent} / ${total} khách` : '';
+  $('templatePreview').textContent = messageFor(state.guests[0]?.text || 'chú Nguyễn Văn Hùng');
 
   const list = visibleGuests();
   if (!list.length) {
-    $('guestList').innerHTML = `<li class="text-center text-sm text-sage-deep italic py-6">${total ? 'Không có khách nào khớp bộ lọc.' : 'Dán danh sách ở bước 1 để bắt đầu.'}</li>`;
+    $('guestList').innerHTML = `<li class="text-center text-sm text-sage-deep italic py-8">${total ? 'Không có khách nào khớp.' : 'Chưa có khách. Bấm “Chọn file Excel” ở trên để bắt đầu.'}</li>`;
     return;
   }
   $('guestList').innerHTML = list.map((g) => {
     const p = parseGuest(g.text, HOST);
-    const url = linkFor(g.text);
     return `
-      <li class="bg-white/80 border ${g.sent ? 'border-sage-deep/30 opacity-70' : 'border-gold/35'} rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3" data-index="${g.index}">
-        <label class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
-          <input type="checkbox" data-action="sent" ${g.sent ? 'checked' : ''} class="w-5 h-5 accent-[#496b55] shrink-0" aria-label="Đã gửi cho ${escapeHtml(g.text)}" />
-          <span class="min-w-0">
-            <span class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm font-semibold text-forest break-words">${g.index + 1}. ${escapeHtml(p.display)}</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${p.respectful ? 'bg-terracotta/15 text-terracotta' : 'bg-sage text-sage-deep'}">${p.respectful ? 'Kính mời' : 'Thân mời'}</span>
-            </span>
-            <span class="block text-[11px] text-sage-deep truncate">${escapeHtml(url)}</span>
-          </span>
-        </label>
-        <div class="flex flex-wrap gap-1.5 shrink-0">
-          <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn-ghost text-[11px] px-3 py-1.5">Xem</a>
-          <button type="button" data-action="copy-link" class="btn-ghost text-[11px] px-3 py-1.5">Copy link</button>
-          <button type="button" data-action="copy-msg" class="btn-primary text-[11px] px-3 py-1.5">Copy tin nhắn</button>
-          <button type="button" data-action="remove" class="text-[11px] text-terracotta hover:underline px-2 cursor-pointer" aria-label="Xóa ${escapeHtml(g.text)}">Xóa</button>
+      <li data-index="${g.index}" class="flex items-center gap-3 rounded-2xl border px-3 py-2.5 ${g.sent ? 'bg-sage/50 border-sage-deep/20' : 'bg-white/85 border-gold/35'}">
+        <input type="checkbox" data-action="sent" ${g.sent ? 'checked' : ''} class="w-6 h-6 shrink-0 accent-[#496b55] cursor-pointer" aria-label="Đã gửi cho ${escapeHtml(p.display)}" />
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-semibold break-words ${g.sent ? 'text-forest/55 line-through' : 'text-forest'}">${escapeHtml(p.display)}</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider ${p.respectful ? 'text-terracotta' : 'text-sage-deep'}">${p.respectful ? 'Kính mời' : 'Thân mời'}</div>
         </div>
+        <button type="button" data-action="copy-msg" class="btn-primary text-xs px-3.5 py-2 shrink-0">Copy tin nhắn</button>
+        <details class="relative shrink-0">
+          <summary class="list-none w-8 h-8 flex items-center justify-center rounded-full hover:bg-sage text-forest font-bold cursor-pointer" aria-label="Thêm">⋯</summary>
+          <div class="absolute right-0 top-9 z-20 w-36 bg-linen border border-gold/40 rounded-2xl shadow-lg p-1.5 flex flex-col text-xs">
+            <a href="${escapeHtml(linkFor(g.text))}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl hover:bg-sage">👁 Xem thiệp</a>
+            <button type="button" data-action="copy-link" class="text-left px-3 py-2 rounded-xl hover:bg-sage cursor-pointer">🔗 Copy link</button>
+            <button type="button" data-action="remove" class="text-left px-3 py-2 rounded-xl hover:bg-sage text-terracotta cursor-pointer">🗑 Xóa</button>
+          </div>
+        </details>
       </li>`;
   }).join('');
 }
@@ -138,24 +164,32 @@ function onListClick(e) {
   const row = e.target.closest('[data-index]');
   const action = e.target.closest('[data-action]')?.dataset.action;
   if (!row || !action) return;
-  const guest = state.guests[Number(row.dataset.index)];
+  const index = Number(row.dataset.index);
+  const guest = state.guests[index];
   if (!guest) return;
 
   if (action === 'sent') {
     guest.sent = e.target.checked;
     save();
     render();
-  } else if (action === 'copy-link') {
-    copyText(linkFor(guest.text), `Đã copy link của ${guest.text}`);
   } else if (action === 'copy-msg') {
-    copyText(messageFor(guest.text), `Đã copy tin nhắn cho ${guest.text}`);
+    copyText(messageFor(guest.text), `Đã copy! Dán vào Messenger, gửi xong nhớ tích ✓`);
+  } else if (action === 'copy-link') {
+    copyText(linkFor(guest.text), 'Đã copy link');
   } else if (action === 'remove') {
     if (!confirm(`Xóa “${guest.text}” khỏi danh sách?`)) return;
-    state.guests.splice(Number(row.dataset.index), 1);
+    state.guests.splice(index, 1);
     save();
     render();
   }
 }
+
+// Đóng menu ⋯ khi bấm ra ngoài
+document.addEventListener('click', (e) => {
+  document.querySelectorAll('#guestList details[open]').forEach((d) => {
+    if (!d.contains(e.target) || e.target.closest('[data-action]')) d.removeAttribute('open');
+  });
+});
 
 // ---------- Xuất ----------
 function csvCell(value) {
@@ -172,9 +206,8 @@ function exportCsv() {
     return [i + 1, p.display, p.respectful ? 'Kính mời' : 'Thân mời', linkFor(g.text), messageFor(g.text), g.sent ? 'x' : ''];
   });
   const csv = '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = `khach-moi-tot-nghiep-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(a);
   a.click();
@@ -193,12 +226,18 @@ function copyAll() {
 $('templateInput').value = state.template;
 $('baseUrlInput').value = state.baseUrl;
 
-$('addGuestsBtn').addEventListener('click', addGuests);
+$('fileInput').addEventListener('change', (e) => addFromFile(e.target.files?.[0]));
+$('addGuestsBtn').addEventListener('click', addFromPaste);
 $('guestList').addEventListener('click', onListClick);
 $('searchInput').addEventListener('input', render);
 $('filterSelect').addEventListener('change', render);
 $('templateInput').addEventListener('input', (e) => { state.template = e.target.value; save(); render(); });
-$('baseUrlInput').addEventListener('change', (e) => { state.baseUrl = e.target.value.trim() || defaultBaseUrl(); e.target.value = state.baseUrl; save(); render(); });
+$('baseUrlInput').addEventListener('change', (e) => {
+  state.baseUrl = e.target.value.trim() || defaultBaseUrl();
+  e.target.value = state.baseUrl;
+  save();
+  render();
+});
 $('resetTemplateBtn').addEventListener('click', () => {
   state.template = DEFAULT_TEMPLATE;
   $('templateInput').value = DEFAULT_TEMPLATE;
@@ -208,7 +247,7 @@ $('resetTemplateBtn').addEventListener('click', () => {
 $('copyAllBtn').addEventListener('click', copyAll);
 $('exportCsvBtn').addEventListener('click', exportCsv);
 $('clearAllBtn').addEventListener('click', () => {
-  if (!state.guests.length || !confirm('Xóa toàn bộ danh sách khách và trạng thái đã gửi?')) return;
+  if (!state.guests.length || !confirm('Xóa toàn bộ danh sách khách và các dấu ✓ đã gửi?')) return;
   state.guests = [];
   save();
   render();

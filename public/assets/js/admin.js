@@ -9,7 +9,7 @@ const HOST = CONFIG.graduate.shortName;
 
 const DEFAULT_TEMPLATE =
   '{Dau} chào {ten}{a}! 🌿\n' +
-  '{Toi} xin {moi} {xung} đến dự Lễ tốt nghiệp của {toi} vào sáng Chủ nhật 27/12/2026, lúc 7:30 tại Giảng đường 1, ĐH Khoa học Tự nhiên (227 Nguyễn Văn Cừ, Q.5).\n' +
+  '{Toi} xin {moi} {xung} đến dự Lễ tốt nghiệp của {toi} vào Chủ nhật 27/12/2026, lúc 11:00 tại Giảng đường 1, ĐH Khoa học Tự nhiên (227 Nguyễn Văn Cừ, Q.5).\n' +
   'Thiệp mời của {xung} ở đây{a}: {link}';
 
 function defaultBaseUrl() {

@@ -22,7 +22,7 @@ export const CONFIG = {
 
   event: {
     // Giờ Việt Nam (+07:00)
-    start: '2026-12-27T07:30:00+07:00',
+    start: '2026-12-27T11:00:00+07:00',
     end: '2026-12-27T12:00:00+07:00',
     dateLabel: 'Chủ nhật, ngày 27 tháng 12 năm 2026',
     shortDate: '27/12/2026',

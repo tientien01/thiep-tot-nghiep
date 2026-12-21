@@ -53,19 +53,22 @@ function updateMusicUI(playing) {
   $('musicLabel').textContent = playing ? 'Đang phát' : 'Nhạc nền';
 }
 
-async function initMusic() {
-  try {
-    const res = await fetch(CONFIG.music.src, { method: 'HEAD' });
-    if (!res.ok) return;
-  } catch { return; }
+// Gán nhạc ngay (preload="none" nên chưa tải gì) để lần chạm "Mở thư" phát được liền,
+// không phải chờ kiểm tra mạng. File lỗi/thiếu thì ẩn nút.
+function initMusic() {
+  if (!CONFIG.music.src) return;
+  const btn = $('toggleMusicBtn');
   music.available = true;
   music.el.src = CONFIG.music.src;
   music.el.volume = CONFIG.music.volume;
-  const btn = $('toggleMusicBtn');
   btn.classList.remove('hidden');
   btn.classList.add('flex');
   btn.addEventListener('click', () => (music.el.paused ? playMusic() : pauseMusic()));
-  music.el.addEventListener('error', () => { btn.classList.add('hidden'); btn.classList.remove('flex'); });
+  music.el.addEventListener('error', () => {
+    music.available = false;
+    btn.classList.add('hidden');
+    btn.classList.remove('flex');
+  });
 }
 
 function playMusic() {

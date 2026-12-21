@@ -8,7 +8,7 @@ export const CONFIG = {
 
   // Link Web App của Google Apps Script (xem README, mục "Kết nối Google Sheet").
   // Để trống thì form xác nhận và lưu bút sẽ báo "chưa kết nối".
-  sheetApiUrl: '',
+  sheetApiUrl: 'https://script.google.com/macros/s/AKfycbzAxl-eH8cOJ0Hl5tMRRdzn6Hh8jqciWVtyQmWL4HyRsYCjt2yh7C1RyMAjlwnGlcYT/exec',
 
   graduate: {
     fullName: 'Lê Minh Thắng',

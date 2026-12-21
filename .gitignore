@@ -1,0 +1,10 @@
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
+
+# Bản gốc từ Google Sites (có danh sách tên khách) — chỉ giữ trên máy
+archive/
+
+# CSS được Vercel biên dịch lại mỗi lần đăng (npm run build)
+public/assets/css/style.css
